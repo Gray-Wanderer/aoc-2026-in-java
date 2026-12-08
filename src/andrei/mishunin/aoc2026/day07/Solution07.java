@@ -203,9 +203,9 @@ public class Solution07 {
         System.out.println("== TEST 1 ==");
         System.out.println(new Solution07().solve("aoc2026/day07/test.txt", "SHOVEL").equals("10185,13797"));
         System.out.println("== SOLUTION 1 ==");
-        System.out.println(new Solution07().solve("aoc2026/day07/input.txt", "SHOVEL")); //16477,15111
+        System.out.println(new Solution07().solve("aoc2026/day07/input.txt", "SHOVEL"));
         System.out.println("== SOLUTION 2 ==");
-        System.out.println(new Solution07().solve("aoc2026/day07/input.txt", "X"));  //15797,15050
+        System.out.println(new Solution07().solve("aoc2026/day07/input.txt", "X"));
     }
 
     private record ShiftInstruction(String locationId, IntPair shift, String fromLocation) {
