@@ -6,10 +6,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Set;
@@ -152,36 +150,26 @@ public class Solution10 {
     private static int findBroadcastPaths(Maze maze) {
         MultiPoint current = new MultiPoint(maze, 0, maze.robots);
 
-        Map<List<Point>, MultiPoint> visitedPoints = new HashMap<>();
+        Set<List<Point>> visitedPoints = new HashSet<>();
         PriorityQueue<MultiPoint> queue = new PriorityQueue<>();
         queue.add(current);
-        int bestStep = Integer.MAX_VALUE;
         while (!queue.isEmpty()) {
             current = queue.poll();
-            if (bestStep <= current.step + current.maxDistance) {
-                continue;
-            }
             int step = current.step + 1;
 
             for (int[] direction : DIRECTIONS) {
                 MultiPoint nextMP = current.move(maze, step, direction[0], direction[1]);
-                MultiPoint visited = visitedPoints.get(nextMP.points);
-                if (visited != null && visited.step > nextMP.step) {
-                    visitedPoints.remove(visited.points);
-                    queue.remove(visited);
-                    visited = null;
-                }
-                if (visited == null) {
+                if (!visitedPoints.contains(nextMP.points)) {
                     if (nextMP.arePointsInShelters(maze.shelters)) {
-                        bestStep = step;
-                    } else if (bestStep > (step + 1)) {
+                        return step;
+                    } else {
                         queue.add(nextMP);
-                        visitedPoints.put(nextMP.points, nextMP);
+                        visitedPoints.add(nextMP.points);
                     }
                 }
             }
         }
-        return bestStep;
+        throw new RuntimeException("Can not find the optimal path");
     }
 
     static void main() {
@@ -268,7 +256,6 @@ public class Solution10 {
     private static class MultiPoint implements Comparable<MultiPoint> {
         List<Point> points;
         int weight = 0;
-        int maxDistance = 0;
         int step;
 
         public MultiPoint(Maze maze, int step, List<Point> points) {
@@ -278,11 +265,11 @@ public class Solution10 {
         }
 
         private void calcWeight(Maze maze) {
+            int maxDistance = 0;
             for (Point point : points) {
-                weight += maze.distanceToShelters[point.i][point.j];
                 maxDistance = Math.max(maxDistance, maze.distanceToShelters[point.i][point.j]);
             }
-            weight += step;
+            weight = maxDistance + step;
         }
 
         public boolean arePointsInShelters(Set<Point> shelters) {
@@ -310,6 +297,17 @@ public class Solution10 {
                 return Integer.compare(this.step, o.step);
             }
             return Integer.compare(this.weight, o.weight);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof MultiPoint that)) return false;
+            return weight == that.weight && Objects.equals(points, that.points);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(points, weight);
         }
     }
 }
